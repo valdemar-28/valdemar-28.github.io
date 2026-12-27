@@ -36,7 +36,7 @@
     height: 130vh;
     transform-origin: top center;
     animation:
-        wake 5s ease-in both,
+        wake 5s ease-in backwards,
         swing 4s steps(10) both,
         lilshi 3s steps(12) 4s infinite alternate; 
   }
@@ -82,15 +82,14 @@
   height: 110vh;
     touch-action: none;
     animation:
-      wake 5s ease-in both,
+      wake 5s ease-in backwards,
       lilshi 3s steps(12) 4s infinite alternate;
-      transition: translate 1.4s cubic-bezier(0.2, 1.5, 0.4, 1);
   }
   #scene > div { transform: none !important; }
   .links {
     left: 12px;
     right: 12px;
-    bottom: 60px;
+    bottom: 16px;
     display: flex;
     justify-content: space-between;
     white-space: nowrap;
@@ -98,10 +97,7 @@
     text-shadow: 0 1px 4px black;
   }
   .links a { margin-right: 0; }
-  input[type=range] {
-    scale: 1.8;
-    transform-origin: bottom right;
-  }
+  input[type=range] { display: none; }
 }
 </style>
 </head>
@@ -166,29 +162,39 @@ piano.onended = () => flip(1);
   
 <script>
 const SPEED = -1.5;
-// 60 OR THE JELLY SHOWS THE VOID!!!!!!!!
+// 60 OR THE JELLY SHOWS THE VOID!!!!!!!!!!!!
 const EDGE = 60;
 const phone = matchMedia('(orientation: portrait)').matches;
 const room = document.querySelector('.swing');
 let pos = 0, up = 0, lastX = 0, lastY = 0;
+let x = 0, y = 0, vx = 0, vy = 0;
 
-function look(x, y) {
-  const min = innerWidth - room.offsetWidth + EDGE;
+function show(a, b) {
   const lift = innerHeight * 0.03;
-  pos = Math.max(min, Math.min(-EDGE, x));
-  up = Math.max(-lift, Math.min(lift, y));
-  room.style.translate = pos + 'px ' + up + 'px';
+  pos = Math.max(innerWidth - room.offsetWidth + EDGE, Math.min(-EDGE, a));
+  up = Math.max(-lift, Math.min(lift, b));
+}
+
+function jelly() {
+  vx = (vx + (pos - x) * 0.02) * 0.85;
+  vy = (vy + (up - y) * 0.02) * 0.85;
+  x = Math.max(innerWidth - room.offsetWidth, Math.min(0, x + vx));
+  y += vy;
+  room.style.translate = x + 'px ' + y + 'px';
+  requestAnimationFrame(jelly);
 }
 
 if (phone) {
-  look(-room.offsetWidth * 0.3, 0);
+  show(-room.offsetWidth * 0.3, 0);
+  x = pos;
+  jelly();
   room.addEventListener('touchstart', e => {
     lastX = e.touches[0].clientX;
     lastY = e.touches[0].clientY;
   });
   room.addEventListener('touchmove', e => {
     const finger = e.touches[0];
-    look(pos + (finger.clientX - lastX) * SPEED, up + (finger.clientY - lastY) * SPEED);
+    show(pos + (finger.clientX - lastX) * SPEED, up + (finger.clientY - lastY) * SPEED);
     lastX = finger.clientX;
     lastY = finger.clientY;
   });
