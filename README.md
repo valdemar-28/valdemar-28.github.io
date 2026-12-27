@@ -1,3 +1,3 @@
 # valdemar-28.github.io
 
-Live site: https://valdemar-28.github.io/
+website: https://valdemar-28.github.io/
