@@ -3,6 +3,8 @@
 <head>
 <title>bedroom <3</title>
 <link rel="icon" type="image/png" href="vlogo_yl_32px.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   body {
     margin: 0;
@@ -14,10 +16,6 @@
   }
   #scene > div:first-child {
     position: relative;
-  }
-  #scene > div:first-child > div[data-depth] {
-    position: absolute;
-    inset: 0;
   }
   #scene svg {
     position: absolute;
@@ -58,7 +56,7 @@
   }
   .links a {
     color: #cbb8ff;
-    margin-right: 12;
+    margin-right: 12px;
   }
   @keyframes wake {
   0%   { opacity: 0; filter: brightness(0.2) blur(12px); }
@@ -75,6 +73,35 @@
   55%  { transform: scale(1.04) rotate(0.8deg);  animation-timing-function: steps(4); }
   80%  { transform: scale(1.01) rotate(-0.5deg); animation-timing-function: steps(3); }
   100% { transform: scale(1) rotate(0deg); }
+}
+@media (orientation: portrait) {
+  .swing {
+  top: -5vh;
+  left: 0;
+  width: 147vh;
+  height: 110vh;
+    touch-action: none;
+    animation:
+      wake 5s ease-in both,
+      lilshi 3s steps(12) 4s infinite alternate;
+      transition: translate 1.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  #scene > div { transform: none !important; }
+  .links {
+    left: 12px;
+    right: 12px;
+    bottom: 60px;
+    display: flex;
+    justify-content: space-between;
+    white-space: nowrap;
+    font-size: 4vw;
+    text-shadow: 0 1px 4px black;
+  }
+  .links a { margin-right: 0; }
+  input[type=range] {
+    scale: 1.8;
+    transform-origin: bottom right;
+  }
 }
 </style>
 </head>
@@ -109,7 +136,7 @@
   </div>
 
 <script>
-const piano = new Audio('audio/1.flac');
+const piano = new Audio('audio/1.mp3');
 let n = 1, hold, clicks = 0;
 
 // next or back
@@ -136,10 +163,39 @@ piano.onended = () => flip(1);
 </script>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/parallax/3.1.0/parallax.min.js"></script>
-  <script>
-    var scene = document.getElementById('scene');
-    var parallaxInstance = new Parallax(scene, { pointerEvents: true });
-  </script>
+  
+<script>
+const SPEED = -1.5;
+// 60 OR THE JELLY SHOWS THE VOID!!!!!!!!
+const EDGE = 60;
+const phone = matchMedia('(orientation: portrait)').matches;
+const room = document.querySelector('.swing');
+let pos = 0, up = 0, lastX = 0, lastY = 0;
+
+function look(x, y) {
+  const min = innerWidth - room.offsetWidth + EDGE;
+  const lift = innerHeight * 0.03;
+  pos = Math.max(min, Math.min(-EDGE, x));
+  up = Math.max(-lift, Math.min(lift, y));
+  room.style.translate = pos + 'px ' + up + 'px';
+}
+
+if (phone) {
+  look(-room.offsetWidth * 0.3, 0);
+  room.addEventListener('touchstart', e => {
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+  });
+  room.addEventListener('touchmove', e => {
+    const finger = e.touches[0];
+    look(pos + (finger.clientX - lastX) * SPEED, up + (finger.clientY - lastY) * SPEED);
+    lastX = finger.clientX;
+    lastY = finger.clientY;
+  });
+} else {
+  new Parallax(document.getElementById('scene'), { pointerEvents: true });
+}
+</script>
 
 </body>
 </html>
